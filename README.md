@@ -1,6 +1,6 @@
 # Explaining System Design
 
-Defend who owns what, which way a reference points, and prove a refusal changed nothing.
+Judge when a class has too many responsibilities, which class should own a rule, and which way a reference should point.
 
 - [AI Use on This Assignment](#ai-use-on-this-assignment)
 - [Setup](#setup)
@@ -15,10 +15,11 @@ grammar and spelling on writing you have already done, and you may use it
 before you start to quiz you until you can explain these ideas without notes.
 Paste this if you want that kind of help:
 
-> You are acting as a tutor. Quiz me on which object should own a collection
-> and why, on which direction a reference between two classes needs to point,
-> and on what a refused action must leave untouched, until I can explain all of
-> it without looking anything up. Tell me when my reasoning is wrong or
+> You are acting as a tutor. Quiz me on how to tell when a class has too many
+> responsibilities, on which class should enforce a rule that involves two others,
+> on which object should create a connection, and on which direction a reference
+> between two classes needs to point, until I
+> can explain all of it without looking anything up. Tell me when my reasoning is wrong or
 > imprecise. Do not write or rewrite any part of my response for me.
 
 A response you did not write is worth nothing to you in an interview, which is

@@ -15,36 +15,32 @@ to check how it is rendered before submitting.
 
 ## Question 1
 
-Here is a stakeholder talking. Nothing is written down.
+Boro Bikes rents bikes across the borough. Riders pay 25 cents a minute, and receive an invoice after each ride. Mechanics keep the fleet working, and they repair broken bikes first.
 
-> "We run a tool library. Members borrow tools — drills, ladders, that sort of
-> thing. Each tool has a deposit, and some need a safety briefing before anyone
-> takes them out. A member can have three tools at once, and we need to know
-> who has what and when it is due back. If a tool comes back damaged we take it
-> out of circulation until it is fixed."
+A developer has drafted one class for the whole system:
 
-**First**, draw a UML class diagram for this system. Use at least four classes.
-For each one, list its attributes and its methods, and label every relationship
-between classes with what it is and which way it points.
+```mermaid
+classDiagram
+    class BoroBikes {
+        -_bikes: list
+        +add_bike(serial) None
+        +fleet_size() int
+        +invoice_total(minutes) float
+        +invoice_text(minutes, name) str
+        +repair_priority(serial) str
+        +rota_for(name, days) str
+    }
+```
 
-ASCII is fine. So is a photo of paper. What matters is that every class, every
-attribute and every relationship is on it.
+`repair_priority(serial)` returns `'urgent'` for any serial that starts with `BROKEN`, and `'normal'` otherwise.
 
-**Second**, mark each attribute **and each method** `+` for public or `-` for
-non-public, and give **one sentence per `-`** saying what would go wrong if any
-code could reach it directly. A `-` with no reason is not finished — "it feels
-internal" is not a reason.
+**Part 1**
 
-**Then look for a helper that needs none of the object's data.** If a thing you
-wrote as a method never touches `self`, it is a function that happens to live in
-a class. Name it, and say where it belongs instead.
+List each responsibility `BoroBikes` carries. For each one, name a change Boro Bikes might ask for that would mean editing this class. Then explain what goes wrong when one class has that many reasons to change. Use the term **responsibility** in your response.
 
-**Third**, name the class that owns the three-tools-at-once rule, and say why
-that class and not another.
+**Part 2**
 
-There is no single right diagram. Two sensible designs for this brief will
-differ, and the reasoning is what is being read. What would be wrong is a
-diagram where nobody owns the limit, or where a rule has no home.
+Redraw the design so that each class has one responsibility. You can write the diagram as text in [Mermaid Live](https://mermaid.live) and paste that text here as a code block marked `mermaid`. Give every attribute its type and every method its return type, and label every relationship. Then name any method in your design that needs none of its object's data, and say where it belongs instead. Use the term **module function** in your response.
 
 ### Your Response
 
@@ -52,34 +48,36 @@ diagram where nobody owns the limit, or where a rule has no home.
 
 ## Question 2
 
-A reference between two classes can point one way or both. Pointing both ways
-is not free: every write has to update two places, and the day they disagree is
-the day a bug appears that no single class is wrong about.
+Linden Street Community Garden lends its raised-bed plots to neighbors for the growing season. A plot goes to one gardener at a time, and a gardener can hold at most two plots.
 
-Here are three pairs from the tool library.
+A developer has designed two classes, and each one can hand out a plot:
 
+```mermaid
+classDiagram
+    class Gardener {
+        +name: str
+        +plots: list
+        +plot_count() int
+        +claim(plot) str
+    }
+    class Plot {
+        +number: int
+        +assigned: bool
+        +assign_to(gardener) str
+    }
+    Gardener --> Plot : holds up to two
 ```
-A.  Member  and  Loan
-B.  Tool    and  Loan
-C.  Library and  Member
-```
 
-For **each pair**, decide whether the reference is one-way or bidirectional, and
-if one-way, which class holds it. Defend each choice by naming:
+- `gardener.claim(plot)` checks that the gardener holds fewer than two plots, but never checks whether the plot is free. It sets `plot.assigned` and adds the plot to `gardener.plots`.
+- `plot.assign_to(gardener)` checks that the plot is free, but never checks how many plots the gardener holds. It sets `plot.assigned` and adds the plot to `gardener.plots`.
 
-1. **The question that direction makes easy.** "A member needs their current
-   loans, so `Member` holds a list of `Loan`" is the shape of a real answer.
-2. **The question it makes hard**, and how you would answer it anyway. Usually
-   by asking the coordinator to search.
+**Part 1**
 
-**Then**, pick whichever one you made bidirectional — or, if you made none of
-them bidirectional, pair B — and answer this: name the sequence of operations
-that would leave the two sides disagreeing, and say which class you would make
-responsible for preventing it.
+Describe one sequence of calls that gives a plot to a second gardener, and one that gives a gardener a third plot. For each, explain why neither class stops it.
 
-The project will ask you to make these calls for your own system and defend
-them. Getting into the habit of naming the question each direction answers is
-how you stop guessing.
+**Part 2**
+
+Name the class that should enforce both rules and hand out every plot, and redraw the design with it. Defend that choice by naming the real-world action it mirrors: at a community garden, who actually hands out a plot? Then name one cost of your design compared with the developer's. Use the terms **coordinator** and **creator responsibility** in your response.
 
 ### Your Response
 
@@ -87,80 +85,87 @@ how you stop guessing.
 
 ## Question 3
 
-A `Loan` connects a `Member` to a `Tool`. Something has to make it. Four
-candidates:
+Linden Street Community Garden lends its raised-bed plots to neighbors for the growing season. The garden records each plot's assignment as an `Assignment` that links one `Gardener` to one `Plot`. Partway through the season, a gardener can hand their plot over to a neighbor. In Version 1, only the assignment knows its gardener, and the garden finds a gardener's plots by searching its one list of assignments:
 
 ```py
-loan = Loan(member, tool)           # A. whoever is calling
-loan = member.borrow(tool)          # B. the member
-loan = tool.lend_to(member)         # C. the tool
-loan = library.lend(member, tool)   # D. the library
-```
+# Version 1
 
-All four are legal Python and all four would work.
+class Gardener:
+    def __init__(self, name):
+        self.name = name
 
-**First**, pick one and defend it by naming **the real-world action it
-mirrors**. Who, at a tool library, actually performs the act of lending?
 
-**Second**, for each of the three you rejected, name one specific thing that
-goes wrong. Not "it is bad design" — name the rule that gets skipped, or the
-knowledge the class would need that it has no business having.
+class Plot:
+    def __init__(self, number):
+        self.number = number
 
-**Third**, answer this. Option **A** has no rule-checking anywhere, and yet it
-is how you will build objects in half your tests. Say why it is fine in a test
-and not fine in the program.
 
-**Fourth**, your project has at least one connection class in it. Name it, name
-which object you will have create it, and give the real-world action. One
-sentence each.
+class Assignment:
+    def __init__(self, gardener, plot):
+        self.gardener = gardener
+        self.plot = plot
 
-### Your Response
 
-[Write your response here]
-
-## Question 4
-
-This question asks you to **write test code**, not prose. Project requirement 9
-asks for exactly this on your own system.
-
-```py
-class Library:
-    LOAN_LIMIT = 3
-
+class Garden:
     def __init__(self):
-        self.loans = []
+        self._assignments = []
 
-    def lend(self, member, tool):
-        if tool.on_loan:
-            raise ValueError(f"{tool.name} is already out.")
-        if len(member.loans) >= Library.LOAN_LIMIT:
-            raise ValueError(f"{member.name} already has three tools.")
-        tool.on_loan = True
-        member.loans.append(tool)
-        self.loans.append((member, tool))
-        return f"{member.name} borrowed {tool.name}"
+    def assign(self, gardener, plot):
+        assignment = Assignment(gardener, plot)
+        self._assignments.append(assignment)
+        return assignment
+
+    def plots_for(self, gardener):
+        return [assignment.plot.number for assignment in self._assignments
+                if assignment.gardener == gardener]
+
+    def hand_over(self, assignment, neighbor):
+        assignment.gardener = neighbor
+
+
+garden = Garden()
+ana = Gardener('Ana')
+ben = Gardener('Ben')
+plot_4 = garden.assign(ana, Plot(4))
+
+garden.hand_over(plot_4, ben)
+
+print(plot_4.gardener.name)
+print(garden.plots_for(ana))
+print(garden.plots_for(ben))
 ```
 
-Write **one** test that attempts a refused loan and asserts that **nothing
-moved**: not the tool's status, not the member's loans, not the library's.
-Use `pytest.raises(ValueError)`.
+In Version 2, each gardener also keeps a list of their own assignments, so a gardener's page can show `ana.assignments` without asking the garden. `Gardener` and `Garden.assign()` change, and the last three lines print from the gardeners' own lists. Everything else is the same as Version 1:
 
-Use `src/playground.py` in the code repo to run it, then paste it here.
+```py
+# Version 2
 
-Then answer two things:
+class Gardener:
+    def __init__(self, name):
+        self.name = name
+        self.assignments = []
 
-1. **Write the broken version of `lend` your test would catch** and a
-   `pytest.raises(ValueError)`-only test would not. You have seen it — one of
-   this assignment's Debug questions is this bug.
-2. There are **three** things to assert here, not one. Say what each one
-   protects, and which of the three you would have forgotten if nobody had
-   said "and every collection".
 
-The second part is the question. A refusal that half-ran is worse than no
-refusal, because the caller has been told it failed while the system says
-otherwise, and the two will not be reconciled until someone reads both.
+    def assign(self, gardener, plot):
+        assignment = Assignment(gardener, plot)
+        self._assignments.append(assignment)
+        gardener.assignments.append(assignment)
+        return assignment
+
+
+print(plot_4.gardener.name)
+print(len(ana.assignments))
+print(len(ben.assignments))
+```
+
+**Part 1**
+
+Predict what Version 1 prints. Explain why `plots_for()` gives the right answer for both gardeners after the hand-over, and name the question that `plot_4.gardener` answers in one step and the question the garden answers by searching. Use the term **one-way reference** in your response.
+
+**Part 2**
+
+Predict what Version 2 prints, and explain why Ana's and Ben's lists disagree with `plot_4.gardener`. Then say which class you would make responsible for keeping the two sides in step, and what `hand_over()` would have to change. Use the term **bidirectional reference** in your response.
 
 ### Your Response
 
 [Write your response here]
-
