@@ -1,6 +1,6 @@
 # Explaining System Design
 
-Judge when a class has too many responsibilities, which class should own a rule, and which way a reference should point.
+Review a teammate's design, recommend how to change it, and explain why.
 
 - [AI Use on This Assignment](#ai-use-on-this-assignment)
 - [Setup](#setup)
@@ -15,10 +15,9 @@ grammar and spelling on writing you have already done, and you may use it
 before you start to quiz you until you can explain these ideas without notes.
 Paste this if you want that kind of help:
 
-> You are acting as a tutor. Quiz me on how to tell when a class has too many
-> responsibilities, on which class should enforce a rule that involves two others,
-> on which object should create a connection, and on which direction a reference
-> between two classes needs to point, until I
+> You are acting as a tutor. Quiz me on the questions to ask when reviewing a
+> class design: what each class is responsible for, what would make each class
+> change, and who would be affected by each change, until I
 > can explain all of it without looking anything up. Tell me when my reasoning is wrong or
 > imprecise. Do not write or rewrite any part of my response for me.
 
